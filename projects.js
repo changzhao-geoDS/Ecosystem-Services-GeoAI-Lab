@@ -320,3 +320,42 @@ const PROJECTS = [
         ],
     },
 ];
+
+// ---------------- Interactive web maps ----------------
+// Cards in the "Interactive Web Maps" section of the Projects tab.
+// Each card opens the tool in a new tab. Optional: add `image` (a screenshot
+// in img/Projects/web-tools/) to show it instead of the illustrated header.
+const WEB_TOOLS = [
+    {
+        title: 'Florida CES Flow Explorer',
+        url: 'https://es-geoai.rc.ufl.edu/FL-CES-Flows-CLIP/',
+        theme: 'es',
+        icon: '📸',
+        project: 'ces-clip',
+        text: 'See where people experience nature across Florida, mapped from about 590,000 geotagged Flickr photos sorted into 12 cultural ecosystem service categories by CLIP.',
+    },
+    {
+        title: 'AgroES Cultural Ecosystem Services',
+        url: 'https://es-geoai.rc.ufl.edu/agroes-ces/',
+        theme: 'es',
+        icon: '🏞️',
+        project: 'ces-clip',
+        text: 'Explore 12 recreational and experiential activities, from hiking to wildlife viewing, across Florida’s county subdivisions, predicted with a multimodal large language model.',
+    },
+    {
+        title: 'Grazing Land SOC Explorer',
+        url: 'https://es-geoai.rc.ufl.edu/agroes-grazing-soc/',
+        theme: 'soil',
+        icon: '🌱',
+        project: 'foundationsoil',
+        text: 'Compare side-by-side 30 m maps of topsoil soil organic carbon stocks and their uncertainty across Florida’s grazing lands.',
+    },
+    {
+        title: 'Miami Tree Canopy Explorer',
+        url: 'https://es-geoai.rc.ufl.edu/agroes-miami-tree/',
+        theme: 'bio',
+        icon: '🌳',
+        project: 'urban-trees',
+        text: 'Browse Miami’s urban tree canopy, mapped from high-resolution imagery with AI tree detection.',
+    },
+];

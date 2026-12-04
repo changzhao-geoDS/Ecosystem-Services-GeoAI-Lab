@@ -622,8 +622,47 @@ const renderProjects = () => {
         list.forEach((project, index) => grid.appendChild(buildProjectCard(project, index)));
         group.hidden = list.length === 0;
     });
+    // Interactive web maps (links open in a new tab)
+    let toolCount = 0;
+    const toolGroup = document.getElementById('webToolsGroup');
+    const toolGrid = document.getElementById('webToolsGrid');
+    if (toolGroup && toolGrid && typeof WEB_TOOLS !== 'undefined') {
+        toolGrid.innerHTML = '';
+        const tools = WEB_TOOLS.filter(
+            (t) =>
+                (!projectFilter.theme || t.theme === projectFilter.theme) &&
+                (!projectFilter.method ||
+                    PROJECTS.some((p) => p.id === t.project && p.methods.includes(projectFilter.method)))
+        );
+        tools.forEach((tool, index) => {
+            const theme = themeById(tool.theme);
+            const card = document.createElement('a');
+            card.className = `tool-card tool-theme-${tool.theme}`;
+            card.href = tool.url;
+            card.target = '_blank';
+            card.rel = 'noopener';
+            card.setAttribute('aria-label', `${tool.title} (opens in a new tab)`);
+            const header = tool.image
+                ? `<div class="tool-card-head tool-card-head-image"><img src="${tool.image}" alt="" loading="lazy" /></div>`
+                : `<div class="tool-card-head"><span class="tool-card-icon" aria-hidden="true">${tool.icon}</span></div>`;
+            card.innerHTML = `
+                ${header}
+                <span class="tool-live"><span class="tool-live-dot"></span>Live web map</span>
+                <div class="tool-card-body">
+                    ${theme ? `<span class="proj-theme-tag">${theme.icon} ${escapeHtml(theme.name)}</span>` : ''}
+                    <h4>${escapeHtml(tool.title)}</h4>
+                    <p>${escapeHtml(tool.text)}</p>
+                    <span class="tool-card-open">Open web map <span aria-hidden="true">↗</span></span>
+                </div>`;
+            animateIn(card, index);
+            toolGrid.appendChild(card);
+        });
+        toolCount = tools.length;
+        toolGroup.hidden = toolCount === 0;
+    }
+
     const empty = document.getElementById('projectEmpty');
-    if (empty) empty.hidden = matches.length > 0;
+    if (empty) empty.hidden = matches.length + toolCount > 0;
 };
 
 // ---------- Project detail panel ----------

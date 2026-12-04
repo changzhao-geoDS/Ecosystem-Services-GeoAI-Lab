@@ -4449,3 +4449,200 @@ a.course-card:focus-visible {
         padding: 1.5rem 1.25rem 0.75rem;
     }
 }
+
+/* ---------- Interactive web map cards (Projects tab) ---------- */
+.project-group-intro {
+    color: var(--text-secondary);
+    margin: -0.75rem 0 1.5rem;
+}
+
+.project-group-intro a {
+    color: var(--primary-blue);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.project-group-intro a:hover {
+    text-decoration: underline;
+}
+
+#webToolsGroup .project-group-title {
+    border-left-color: var(--accent-teal);
+}
+
+.tool-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+}
+
+.tool-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--white);
+    box-shadow: var(--shadow-md);
+    color: inherit;
+    text-decoration: none;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tool-card:hover {
+    transform: translateY(-8px) !important;
+    box-shadow: var(--shadow-lg);
+}
+
+.tool-card:focus-visible {
+    outline: 3px solid var(--accent-teal);
+    outline-offset: 3px;
+}
+
+.tool-card-head {
+    position: relative;
+    height: 130px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #1e6fa5 0%, #3db5a0 100%);
+    overflow: hidden;
+}
+
+.tool-theme-es .tool-card-head {
+    background: linear-gradient(135deg, #1e6fa5 0%, #5aa9e6 100%);
+}
+
+.tool-theme-soil .tool-card-head {
+    background: linear-gradient(135deg, #7a5a3c 0%, #c9a46b 100%);
+}
+
+.tool-theme-bio .tool-card-head {
+    background: linear-gradient(135deg, #1f6b45 0%, #3db5a0 100%);
+}
+
+/* map-like grid and contour rings behind the icon */
+.tool-card-head:not(.tool-card-head-image)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
+        repeating-radial-gradient(circle at 75% 120%, transparent 0 14px, rgba(255, 255, 255, 0.12) 14px 15px);
+    background-size: 22px 22px, 22px 22px, auto;
+}
+
+.tool-card-head-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.tool-card-icon {
+    position: relative;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.92);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    transition: transform 0.3s ease;
+}
+
+.tool-card:hover .tool-card-icon {
+    transform: scale(1.08);
+}
+
+.tool-live {
+    position: absolute;
+    top: 0.8rem;
+    right: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.25rem 0.65rem;
+    border-radius: 50px;
+    background: rgba(10, 25, 41, 0.55);
+    color: var(--white);
+    font-size: 0.72rem;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+}
+
+.tool-live-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #7ef0c4;
+    box-shadow: 0 0 0 0 rgba(126, 240, 196, 0.7);
+    animation: toolPulse 2s infinite;
+}
+
+@keyframes toolPulse {
+    0% { box-shadow: 0 0 0 0 rgba(126, 240, 196, 0.7); }
+    70% { box-shadow: 0 0 0 7px rgba(126, 240, 196, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(126, 240, 196, 0); }
+}
+
+.tool-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    flex: 1;
+    padding: 1.25rem 1.35rem 1.4rem;
+}
+
+.tool-card-body .proj-theme-tag {
+    align-self: flex-start;
+    font-size: 0.72rem;
+}
+
+.tool-card-body h4 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--text-primary);
+}
+
+.tool-card-body p {
+    color: var(--text-secondary);
+    font-size: 0.92rem;
+    line-height: 1.65;
+    flex: 1;
+}
+
+.tool-card-open {
+    font-weight: 600;
+    color: var(--primary-green);
+}
+
+.tool-card:hover .tool-card-open {
+    color: var(--primary-blue);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tool-live-dot {
+        animation: none;
+    }
+}
+
+@media (max-width: 1100px) {
+    .tool-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .tool-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .tool-card-head {
+        height: 110px;
+    }
+}
