@@ -19,6 +19,7 @@
                 <ul class="nav-menu">
                     <li><a href="#" class="nav-link active" data-tab="home">Home</a></li>
                     <li><a href="#" class="nav-link" data-tab="research">Research</a></li>
+                    <li><a href="#" class="nav-link" data-tab="projects">Projects</a></li>
                     <li><a href="#" class="nav-link" data-tab="team">Team</a></li>
                     <li><a href="#" class="nav-link" data-tab="gallery">Group Gallery</a></li>
                     <li><a href="#" class="nav-link" data-tab="publications">Publications</a></li>
@@ -1080,69 +1081,48 @@
                             </div>
                         </div>
 
-                        <!-- Research Areas -->
+                        <!-- Research Themes (built from projects.js) -->
                         <div class="section-header" style="margin-top: 4rem">
-                            <span class="section-tag">Research Areas</span>
+                            <span class="section-tag">Research Themes</span>
                             <h2 class="section-title">Our Research Focus</h2>
+                            <p class="section-subtitle">
+                                We combine geospatial AI, remote sensing, and field data to understand where and how
+                                nature benefits people. Select a theme to see its projects.
+                            </p>
                         </div>
-                        <div class="research-grid">
-                            <div class="research-card">
-                                <div class="card-icon">🤖</div>
-                                <h3>Geospatial AI</h3>
-                                <p>
-                                    Combining machine learning, deep learning, GIS, remote sensing, and field
-                                    observation to quantify spatiotemporal dynamics of ecosystem services across urban
-                                    and agricultural landscapes.
-                                </p>
-                                <div class="card-hover-effect"></div>
-                            </div>
-                            <div class="research-card">
-                                <div class="card-icon">🌿</div>
-                                <h3>Ecosystem Services</h3>
-                                <p>
-                                    Incorporating socioeconomic data (census, surveys, social media, crowdsourced data)
-                                    and qualitative methods into ecosystem service assessments to understand drivers and
-                                    consequences on human health and well-being.
-                                </p>
-                                <div class="card-hover-effect"></div>
-                            </div>
-                            <div class="research-card">
-                                <div class="card-icon">🛰️</div>
-                                <h3>Remote Sensing</h3>
-                                <p>
-                                    Utilizing GIS, remote sensing, and AI to support interdisciplinary applications in
-                                    agriculture, public health and social sciences.
-                                </p>
-                                <div class="card-hover-effect"></div>
-                            </div>
-                            <div class="research-card">
-                                <div class="card-icon">📊</div>
-                                <h3>Spatial Modeling</h3>
-                                <p>
-                                    Creating predictive models that integrate geospatial data with environmental
-                                    variables to forecast ecosystem responses and support sustainable land use planning.
-                                </p>
-                                <div class="card-hover-effect"></div>
-                            </div>
-                            <div class="research-card">
-                                <div class="card-icon">🌐</div>
-                                <h3>Big Data Analytics</h3>
-                                <p>
-                                    Processing and analyzing large-scale geospatial datasets to extract meaningful
-                                    insights about environmental patterns and ecosystem service flows.
-                                </p>
-                                <div class="card-hover-effect"></div>
-                            </div>
-                            <div class="research-card">
-                                <div class="card-icon">🔬</div>
-                                <h3>Environmental Informatics</h3>
-                                <p>
-                                    Developing computational tools and frameworks for integrating diverse environmental
-                                    data sources and knowledge systems to enhance decision-making.
-                                </p>
-                                <div class="card-hover-effect"></div>
-                            </div>
+                        <div class="research-grid theme-grid" id="themeGrid"></div>
+
+                        <!-- Methods (built from projects.js) -->
+                        <div class="methods-strip">
+                            <h3 class="methods-title">Methods We Use</h3>
+                            <div class="methods-chips" id="methodChips"></div>
                         </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Projects Tab (built from projects.js) -->
+            <div id="tab-projects" class="tab-content">
+                <section class="projects-page">
+                    <div class="container">
+                        <div class="section-header">
+                            <span class="section-tag">Projects</span>
+                            <h2 class="section-title">Our Projects</h2>
+                            <p class="section-subtitle">
+                                Each project explains the question we set out to answer, how we approached it, and
+                                where to find the papers, code, and interactive maps.
+                            </p>
+                        </div>
+                        <div class="project-filters" id="projectFilters" role="toolbar" aria-label="Filter projects by theme"></div>
+                        <div class="project-group" id="publishedGroup">
+                            <h3 class="project-group-title">Published Projects</h3>
+                            <div class="proj-grid" id="publishedGrid"></div>
+                        </div>
+                        <div class="project-group" id="ongoingGroup">
+                            <h3 class="project-group-title">Ongoing Projects</h3>
+                            <div class="proj-grid proj-grid-ongoing" id="ongoingGrid"></div>
+                        </div>
+                        <p class="project-empty" id="projectEmpty" hidden>No projects match this filter yet.</p>
                     </div>
                 </section>
             </div>
@@ -2298,6 +2278,7 @@
                             <ul>
                                 <li><a href="#" data-tab="home">Home</a></li>
                                 <li><a href="#" data-tab="research">Research</a></li>
+                                <li><a href="#" data-tab="projects">Projects</a></li>
                                 <li><a href="#" data-tab="team">Team</a></li>
                                 <li><a href="#" data-tab="gallery">Group Gallery</a></li>
                                 <li><a href="#" data-tab="publications">Publications</a></li>
@@ -2318,6 +2299,7 @@
             </div>
         </footer>
 
+        <script src="projects.js"></script>
         <script src="script.js"></script>
     </body>
 </html>

@@ -414,6 +414,377 @@ const initShowMorePublications = () => {
 };
 
 // ============================================
+// Research Themes & Projects (data in projects.js)
+// ============================================
+const LINK_ICONS = { app: '🗺️', code: '💻', data: '🗂️', post: '📣', doc: '📄' };
+const projectFilter = { theme: null, method: null };
+let visibleProjects = [];
+
+const escapeHtml = (value) =>
+    String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+const themeById = (id) => (typeof THEMES !== 'undefined' ? THEMES.find((t) => t.id === id) : null);
+
+const animateIn = (el, index) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(30px)';
+    el.style.transition = `opacity 0.6s ease ${index * 0.08}s, transform 0.6s ease ${index * 0.08}s`;
+    scrollObserver.observe(el);
+};
+
+const goToTab = (tab) => {
+    const link = document.querySelector(`.nav-link[data-tab="${tab}"]`);
+    if (link) link.click();
+};
+
+const setHash = (hash) => {
+    const url = window.location.pathname + window.location.search + (hash ? `#${hash}` : '');
+    history.replaceState(null, '', url);
+};
+
+const renderThemes = () => {
+    const grid = document.getElementById('themeGrid');
+    if (!grid) return;
+    THEMES.forEach((theme, index) => {
+        const count = PROJECTS.filter((p) => p.theme === theme.id).length;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'research-card theme-card';
+        card.innerHTML = `
+            <div class="card-icon" aria-hidden="true">${theme.icon}</div>
+            <h3>${escapeHtml(theme.name)}</h3>
+            <p>${escapeHtml(theme.text)}</p>
+            <span class="theme-card-link">${count} project${count === 1 ? '' : 's'} <span aria-hidden="true">→</span></span>
+            <div class="card-hover-effect"></div>`;
+        card.addEventListener('click', () => {
+            projectFilter.theme = theme.id;
+            projectFilter.method = null;
+            renderProjects();
+            goToTab('projects');
+        });
+        grid.appendChild(card);
+        animateIn(card, index);
+    });
+
+    const chips = document.getElementById('methodChips');
+    if (!chips) return;
+    METHODS.forEach((method) => {
+        if (!PROJECTS.some((p) => p.methods.includes(method))) return;
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'method-chip';
+        chip.textContent = method;
+        chip.addEventListener('click', () => {
+            projectFilter.theme = null;
+            projectFilter.method = method;
+            renderProjects();
+            goToTab('projects');
+        });
+        chips.appendChild(chip);
+    });
+};
+
+const renderFilters = () => {
+    const bar = document.getElementById('projectFilters');
+    if (!bar) return;
+    bar.innerHTML = '';
+    const addChip = (label, active, onClick, extraClass = '') => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = `filter-chip ${extraClass}${active ? ' active' : ''}`;
+        chip.setAttribute('aria-pressed', active ? 'true' : 'false');
+        chip.innerHTML = label;
+        chip.addEventListener('click', onClick);
+        bar.appendChild(chip);
+    };
+    addChip('All', !projectFilter.theme && !projectFilter.method, () => {
+        projectFilter.theme = null;
+        projectFilter.method = null;
+        renderProjects();
+    });
+    THEMES.forEach((theme) => {
+        addChip(`${theme.icon} ${escapeHtml(theme.name)}`, projectFilter.theme === theme.id, () => {
+            projectFilter.theme = projectFilter.theme === theme.id ? null : theme.id;
+            projectFilter.method = null;
+            renderProjects();
+        });
+    });
+    if (projectFilter.method) {
+        addChip(
+            `${escapeHtml(projectFilter.method)} <span aria-hidden="true">×</span>`,
+            true,
+            () => {
+                projectFilter.method = null;
+                renderProjects();
+            },
+            'filter-chip-method'
+        );
+    }
+};
+
+const buildProjectCard = (project, index) => {
+    const theme = themeById(project.theme);
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = `proj-card proj-card-${project.status}`;
+    card.setAttribute('aria-label', `Open project: ${project.title}`);
+
+    let media = '';
+    if (project.status === 'published' && project.figures && project.figures.length) {
+        media = `<div class="proj-card-media"><img src="${project.figures[0].src}" alt="" loading="lazy" decoding="async" /></div>`;
+    }
+
+    let resources = '';
+    if (project.status === 'published') {
+        const items = [];
+        if (project.publications && project.publications.length) items.push('📄 Paper');
+        const types = new Set((project.links || []).map((l) => l.type));
+        if (types.has('app')) items.push('🗺️ Web Map');
+        if (types.has('code')) items.push('💻 Code');
+        if (types.has('data')) items.push('🗂️ Data');
+        resources = `<div class="proj-card-resources">${items.map((i) => `<span>${i}</span>`).join('')}</div>`;
+    }
+
+    card.innerHTML = `
+        ${media}
+        <div class="proj-card-body">
+            <div class="proj-card-tags">
+                ${theme ? `<span class="proj-theme-tag">${theme.icon} ${escapeHtml(theme.name)}</span>` : ''}
+                ${project.status === 'ongoing' ? '<span class="proj-status-tag">Ongoing</span>' : ''}
+            </div>
+            <h3 class="proj-card-title">${escapeHtml(project.title)}</h3>
+            <p class="proj-card-summary">${escapeHtml(project.summary)}</p>
+            ${resources}
+            <span class="proj-card-more">${project.status === 'ongoing' ? 'Read more' : 'View project'} <span aria-hidden="true">→</span></span>
+        </div>`;
+    card.addEventListener('click', () => openProject(project.id));
+    animateIn(card, index);
+    return card;
+};
+
+const renderProjects = () => {
+    if (typeof PROJECTS === 'undefined') return;
+    renderFilters();
+    const matches = PROJECTS.filter(
+        (p) =>
+            (!projectFilter.theme || p.theme === projectFilter.theme) &&
+            (!projectFilter.method || p.methods.includes(projectFilter.method))
+    );
+    const published = matches.filter((p) => p.status === 'published');
+    const ongoing = matches.filter((p) => p.status === 'ongoing');
+    visibleProjects = [...published, ...ongoing];
+
+    [
+        ['publishedGroup', 'publishedGrid', published],
+        ['ongoingGroup', 'ongoingGrid', ongoing],
+    ].forEach(([groupId, gridId, list]) => {
+        const group = document.getElementById(groupId);
+        const grid = document.getElementById(gridId);
+        if (!group || !grid) return;
+        grid.innerHTML = '';
+        list.forEach((project, index) => grid.appendChild(buildProjectCard(project, index)));
+        group.hidden = list.length === 0;
+    });
+    const empty = document.getElementById('projectEmpty');
+    if (empty) empty.hidden = matches.length > 0;
+};
+
+// ---------- Project detail panel ----------
+let projectModal = null;
+let lastFocused = null;
+let currentFigure = 0;
+
+const ensureProjectModal = () => {
+    if (projectModal) return projectModal;
+    projectModal = document.createElement('div');
+    projectModal.className = 'proj-modal';
+    projectModal.setAttribute('role', 'dialog');
+    projectModal.setAttribute('aria-modal', 'true');
+    projectModal.setAttribute('aria-labelledby', 'projModalTitle');
+    projectModal.hidden = true;
+    projectModal.innerHTML = '<div class="proj-modal-panel" tabindex="-1"></div>';
+    projectModal.addEventListener('click', (event) => {
+        if (event.target === projectModal) closeProject();
+    });
+    document.addEventListener('keydown', (event) => {
+        if (projectModal.hidden) return;
+        if (event.key === 'Escape') closeProject();
+        if (event.key === 'ArrowRight' && event.target.tagName !== 'INPUT') showFigure(currentFigure + 1);
+        if (event.key === 'ArrowLeft' && event.target.tagName !== 'INPUT') showFigure(currentFigure - 1);
+    });
+    document.body.appendChild(projectModal);
+    return projectModal;
+};
+
+const showFigure = (index) => {
+    if (!projectModal) return;
+    const figures = projectModal.querySelectorAll('.proj-figure');
+    if (figures.length < 2) return;
+    currentFigure = (index + figures.length) % figures.length;
+    figures.forEach((f, i) => f.classList.toggle('active', i === currentFigure));
+    projectModal.querySelectorAll('.proj-thumb').forEach((t, i) => {
+        t.classList.toggle('active', i === currentFigure);
+        t.setAttribute('aria-current', i === currentFigure ? 'true' : 'false');
+    });
+};
+
+const renderDescription = (parts) =>
+    parts
+        .map((part) =>
+            Array.isArray(part)
+                ? `<ul>${part.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>`
+                : `<p>${escapeHtml(part)}</p>`
+        )
+        .join('');
+
+const openProject = (id) => {
+    const project = PROJECTS.find((p) => p.id === id);
+    if (!project) return;
+    const modal = ensureProjectModal();
+    const panel = modal.querySelector('.proj-modal-panel');
+    const theme = themeById(project.theme);
+    const isPublished = project.status === 'published';
+    const figures = isPublished ? project.figures || [] : [];
+    currentFigure = 0;
+
+    let figureHtml = '';
+    if (figures.length) {
+        figureHtml = `
+            <div class="proj-figures">
+                ${figures
+                    .map(
+                        (f, i) => `
+                    <figure class="proj-figure${i === 0 ? ' active' : ''}">
+                        <a href="${f.src}" target="_blank" rel="noopener" title="Open full-size image">
+                            <img src="${f.src}" alt="${escapeHtml(f.caption)}" />
+                        </a>
+                        <figcaption>${escapeHtml(f.caption)}</figcaption>
+                    </figure>`
+                    )
+                    .join('')}
+                ${
+                    figures.length > 1
+                        ? `<button type="button" class="proj-fig-nav prev" aria-label="Previous figure">‹</button>
+                           <button type="button" class="proj-fig-nav next" aria-label="Next figure">›</button>`
+                        : ''
+                }
+            </div>
+            ${
+                figures.length > 1
+                    ? `<div class="proj-thumbs">${figures
+                          .map(
+                              (f, i) =>
+                                  `<button type="button" class="proj-thumb${i === 0 ? ' active' : ''}" aria-label="Show figure ${i + 1}"><img src="${f.src}" alt="" loading="lazy" /></button>`
+                          )
+                          .join('')}</div>`
+                    : ''
+            }`;
+    }
+
+    const pubs = isPublished && project.publications && project.publications.length
+        ? `<h3 class="proj-section-title">Publications</h3>
+           <ul class="proj-pubs">${project.publications
+               .map(
+                   (p) => `<li><a href="${p.url}" target="_blank" rel="noopener">${escapeHtml(p.label)}</a>
+                           <span class="proj-pub-venue">${escapeHtml(p.venue)}</span></li>`
+               )
+               .join('')}</ul>`
+        : '';
+
+    const links = isPublished && project.links && project.links.length
+        ? `<h3 class="proj-section-title">Explore</h3>
+           <div class="proj-links">${project.links
+               .map(
+                   (l) => `<a class="proj-link-btn" href="${l.url}" target="_blank" rel="noopener">
+                           <span aria-hidden="true">${LINK_ICONS[l.type] || '🔗'}</span> ${escapeHtml(l.label)}</a>`
+               )
+               .join('')}</div>`
+        : '';
+
+    const position = visibleProjects.findIndex((p) => p.id === id);
+    const list = position === -1 ? PROJECTS : visibleProjects;
+    const at = list.findIndex((p) => p.id === id);
+    const prev = list.length > 1 ? list[(at - 1 + list.length) % list.length] : null;
+    const next = list.length > 1 ? list[(at + 1) % list.length] : null;
+
+    panel.innerHTML = `
+        <button type="button" class="proj-modal-close" aria-label="Close project">&times;</button>
+        ${figureHtml}
+        <div class="proj-modal-body">
+            <div class="proj-card-tags">
+                ${theme ? `<span class="proj-theme-tag">${theme.icon} ${escapeHtml(theme.name)}</span>` : ''}
+                ${project.methods.map((m) => `<span class="proj-method-tag">${escapeHtml(m)}</span>`).join('')}
+                ${(project.tags || []).map((t) => `<span class="proj-method-tag">${escapeHtml(t)}</span>`).join('')}
+                ${!isPublished ? '<span class="proj-status-tag">Ongoing</span>' : ''}
+            </div>
+            <h2 class="proj-modal-title" id="projModalTitle">${escapeHtml(project.title)}</h2>
+            <p class="proj-team"><strong>Team:</strong> ${project.team.map(escapeHtml).join(', ')}</p>
+            <div class="proj-description">${renderDescription(project.description)}</div>
+            ${pubs}
+            ${links}
+            ${
+                prev && next
+                    ? `<div class="proj-pager">
+                        <button type="button" class="proj-pager-btn" data-go="${prev.id}"><span aria-hidden="true">←</span> ${escapeHtml(prev.title)}</button>
+                        <button type="button" class="proj-pager-btn next" data-go="${next.id}">${escapeHtml(next.title)} <span aria-hidden="true">→</span></button>
+                       </div>`
+                    : ''
+            }
+        </div>`;
+
+    panel.querySelector('.proj-modal-close').addEventListener('click', closeProject);
+    panel.querySelectorAll('.proj-thumb').forEach((thumb, i) => thumb.addEventListener('click', () => showFigure(i)));
+    const prevBtn = panel.querySelector('.proj-fig-nav.prev');
+    const nextBtn = panel.querySelector('.proj-fig-nav.next');
+    if (prevBtn) prevBtn.addEventListener('click', () => showFigure(currentFigure - 1));
+    if (nextBtn) nextBtn.addEventListener('click', () => showFigure(currentFigure + 1));
+    panel.querySelectorAll('.proj-pager-btn').forEach((btn) =>
+        btn.addEventListener('click', () => openProject(btn.getAttribute('data-go')))
+    );
+
+    if (modal.hidden) lastFocused = document.activeElement;
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    panel.scrollTop = 0;
+    panel.focus();
+    setHash(`projects/${project.id}`);
+};
+
+const closeProject = () => {
+    if (!projectModal || projectModal.hidden) return;
+    projectModal.hidden = true;
+    document.body.style.overflow = '';
+    setHash('projects');
+    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
+};
+
+// Shareable links: #projects opens the tab, #projects/<id> opens a project
+const routeFromHash = () => {
+    const hash = window.location.hash.replace(/^#/, '');
+    if (!hash.startsWith('projects')) return;
+    goToTab('projects');
+    const id = hash.split('/')[1];
+    if (id) openProject(decodeURIComponent(id));
+};
+
+const initProjects = () => {
+    if (typeof PROJECTS === 'undefined' || typeof THEMES === 'undefined') return;
+    renderThemes();
+    renderProjects();
+    document.querySelectorAll('.nav-link[data-tab]').forEach((link) => {
+        link.addEventListener('click', () => {
+            if (projectModal && !projectModal.hidden) {
+                projectModal.hidden = true;
+                document.body.style.overflow = '';
+            }
+            setHash(link.getAttribute('data-tab') === 'projects' ? 'projects' : '');
+        });
+    });
+    window.addEventListener('hashchange', routeFromHash);
+    routeFromHash();
+};
+
+// ============================================
 // Initialize on page load
 // ============================================
 document.addEventListener('DOMContentLoaded', () => {
@@ -429,6 +800,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize show more buttons
     initShowMoreNews();
     initShowMorePublications();
+
+    // Initialize research themes and projects
+    initProjects();
     
     // Add fade-in animation to page
     document.body.style.opacity = '0';
