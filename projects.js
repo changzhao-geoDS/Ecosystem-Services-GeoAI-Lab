@@ -348,6 +348,7 @@ const WEB_TOOLS = [
         theme: 'soil',
         icon: '🌱',
         project: 'foundationsoil',
+        image: 'img/Projects/web-tools/grazing-soc.jpg',
         text: 'Compare side-by-side 30 m maps of topsoil soil organic carbon stocks and their uncertainty across Florida’s grazing lands.',
     },
     {
