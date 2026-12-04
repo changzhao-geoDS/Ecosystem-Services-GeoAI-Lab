@@ -149,6 +149,33 @@ const animateCounter = (element, target, duration = 2000) => {
     updateCounter();
 };
 
+// Keep the lab numbers current: count them from the Publications, Projects, and Team tabs
+const updateLabStats = () => {
+    const counts = {};
+    document.querySelectorAll('#tab-publications .publications-list').forEach((list) => {
+        let el = list.previousElementSibling;
+        while (el && !el.classList.contains('section-header')) el = el.previousElementSibling;
+        const label = el ? el.textContent.toLowerCase() : '';
+        const n = list.querySelectorAll('.publication-item').length;
+        if (label.includes('journal')) counts.journal = (counts.journal || 0) + n;
+        else if (label.includes('conference')) counts.conference = (counts.conference || 0) + n;
+        else if (label.includes('chapter')) counts.chapter = (counts.chapter || 0) + n;
+    });
+    if (typeof PROJECTS !== 'undefined') counts.projects = PROJECTS.length;
+    let team = 0;
+    document.querySelectorAll('#tab-team .team-section').forEach((section) => {
+        const title = section.querySelector('.team-section-title');
+        if (title && /alumni/i.test(title.textContent)) return;
+        team += section.querySelectorAll('.team-card').length;
+    });
+    if (team) counts.team = team;
+    document.querySelectorAll('.stat-number[data-count]').forEach((el) => {
+        const value = counts[el.getAttribute('data-count')];
+        if (value) el.setAttribute('data-target', value);
+    });
+};
+updateLabStats();
+
 // Intersection Observer for Stats Animation
 const statsObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {

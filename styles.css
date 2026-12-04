@@ -4253,3 +4253,199 @@ a.course-card:focus-visible {
         font-size: 0.9rem;
     }
 }
+
+/* ============================================
+   About Our Lab (Research tab)
+   ============================================ */
+.about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 3.5rem;
+    align-items: start;
+}
+
+.about-lead {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+    font-weight: 600;
+    line-height: 1.45;
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    padding-left: 1.25rem;
+    border-left: 4px solid var(--primary-blue);
+}
+
+.about-intro p:not(.about-lead) {
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    line-height: 1.85;
+}
+
+.about-approach {
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: var(--shadow-md);
+    padding: 2rem 2rem 1.5rem;
+}
+
+.about-approach-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+    color: var(--text-primary);
+}
+
+.approach-steps {
+    list-style: none;
+    position: relative;
+}
+
+.approach-steps li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: calc(1.2rem - 1px);
+    top: 2.4rem;
+    bottom: 0;
+    width: 2px;
+    background: rgba(30, 111, 165, 0.15);
+}
+
+.approach-steps li:last-child {
+    padding-bottom: 0.5rem;
+}
+
+.approach-steps li {
+    position: relative;
+    display: flex;
+    gap: 1.1rem;
+    align-items: flex-start;
+    padding-bottom: 1.25rem;
+}
+
+.approach-num {
+    flex: none;
+    width: 2.4rem;
+    height: 2.4rem;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Grotesk', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--primary-blue);
+    background: var(--white);
+    border: 2px solid rgba(30, 111, 165, 0.35);
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s ease;
+}
+
+.approach-steps li:hover .approach-num {
+    background: var(--primary-blue);
+    border-color: var(--primary-blue);
+    color: var(--white);
+}
+
+.approach-steps h4 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0.2rem 0 0.2rem;
+}
+
+.approach-steps p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.6;
+}
+
+.approach-steps a {
+    color: var(--primary-blue);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.approach-steps a:hover {
+    text-decoration: underline;
+}
+
+.stats-band {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-top: 3rem;
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+
+.stats-band .stat-card {
+    background: transparent;
+    border-radius: 0;
+    padding: 1.75rem 1rem;
+    position: relative;
+}
+
+.stats-band .stat-card + .stat-card::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 25%;
+    bottom: 25%;
+    width: 1px;
+    background: rgba(0, 0, 0, 0.08);
+}
+
+.stats-band .stat-card:hover {
+    transform: none;
+    background: var(--light-bg);
+}
+
+.stats-band .stat-number {
+    font-size: 2.6rem;
+    line-height: 1.1;
+    background: none;
+    -webkit-text-fill-color: var(--primary-blue);
+    color: var(--primary-blue);
+}
+
+.stats-band .stat-label {
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+@media (max-width: 900px) {
+    .about-grid {
+        grid-template-columns: 1fr;
+        gap: 2rem;
+    }
+
+    .stats-band {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .stats-band .stat-card + .stat-card::before {
+        display: none;
+    }
+
+    .stats-band .stat-card {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-band {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .stats-band .stat-card:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .about-approach {
+        padding: 1.5rem 1.25rem 0.75rem;
+    }
+}
