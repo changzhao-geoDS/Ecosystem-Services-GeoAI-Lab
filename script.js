@@ -456,7 +456,7 @@ const initShowMorePublications = () => {
 const LINK_ICONS = { app: '🗺️', code: '💻', data: '🗂️', post: '📣', doc: '📄' };
 
 // Display settings for the Projects tab
-const SHOW_PROJECT_TEAM = false; // true = show the "Team:" line in each project panel
+const SHOW_PROJECT_TEAM = true; // true = show the "Team:" line in each project panel
 const ONGOING_PREVIEW_COUNT = 4; // ongoing cards shown before the "…" card
 let showAllOngoing = false;
 const projectFilter = { theme: null, method: null };
@@ -831,7 +831,7 @@ const openProject = (id) => {
             </div>
             <h2 class="proj-modal-title" id="projModalTitle">${escapeHtml(project.title)}</h2>
             ${
-                SHOW_PROJECT_TEAM // hidden for now; set SHOW_PROJECT_TEAM = true to show team members again
+                SHOW_PROJECT_TEAM // set SHOW_PROJECT_TEAM = false to hide team members
                     ? `<p class="proj-team"><strong>Team:</strong> ${project.team.map(escapeHtml).join(', ')}</p>`
                     : ''
             }
