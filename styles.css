@@ -3420,8 +3420,8 @@ a.course-card:focus-visible {
    ============================================ */
 .home-slider {
     position: relative;
-    min-height: calc(100vh - 76px);
-    min-height: calc(100svh - 76px);
+    min-height: calc(100vh - 68px);
+    min-height: calc(100svh - 68px);
     display: flex;
     flex-direction: column;
     color: var(--white);
@@ -4659,4 +4659,109 @@ a.course-card:focus-visible {
 
 .tool-card:hover .tool-card-head-image img {
     transform: scale(1.05);
+}
+
+/* ============================================
+   Navbar brand (top left)
+   ============================================ */
+.nav-container {
+    max-width: 1440px;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.75rem 2rem;
+}
+
+.nav-brand {
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    white-space: nowrap;
+    flex: none;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1;
+}
+
+.nav-brand-top {
+    color: var(--dark-surface);
+    transition: color 0.3s ease;
+}
+
+.nav-brand-name {
+    background: linear-gradient(90deg, #2d8659 0%, #1e6fa5 60%, #3db5a0 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: var(--primary-green);
+}
+
+.nav-brand:hover .nav-brand-top {
+    color: var(--primary-green);
+}
+
+.nav-brand-short {
+    display: none;
+    color: var(--dark-surface);
+}
+
+/* Medium screens: keep the full menu, tighten spacing */
+@media (max-width: 1360px) and (min-width: 769px) {
+    .nav-container {
+        padding: 0.75rem 1.25rem;
+    }
+
+    .nav-brand {
+        font-size: 1.2rem;
+    }
+
+    .nav-menu {
+        gap: 1.1rem;
+    }
+
+    .nav-link {
+        font-size: 0.95rem;
+    }
+}
+
+/* Narrower desktops: short name so the menu stays on one line */
+@media (max-width: 1180px) and (min-width: 769px) {
+    .nav-brand-full {
+        display: none;
+    }
+
+    .nav-brand-short {
+        display: inline;
+    }
+
+    .nav-menu {
+        gap: 0.9rem;
+    }
+
+    .nav-link {
+        font-size: 0.9rem;
+    }
+
+    .nav-link-feature {
+        padding: 0 0.7rem;
+    }
+}
+
+/* Phones: name on the left, menu button on the right */
+@media (max-width: 768px) {
+    .nav-container {
+        justify-content: flex-start;
+        padding: 0.9rem 1rem;
+    }
+
+    .nav-brand {
+        font-size: 1.1rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .nav-brand {
+        font-size: 0.98rem;
+    }
 }
