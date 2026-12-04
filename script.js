@@ -454,6 +454,11 @@ const initShowMorePublications = () => {
 // Research Themes & Projects (data in projects.js)
 // ============================================
 const LINK_ICONS = { app: '🗺️', code: '💻', data: '🗂️', post: '📣', doc: '📄' };
+
+// Display settings for the Projects tab
+const SHOW_PROJECT_TEAM = false; // true = show the "Team:" line in each project panel
+const ONGOING_PREVIEW_COUNT = 4; // ongoing cards shown before the "…" card
+let showAllOngoing = false;
 const projectFilter = { theme: null, method: null };
 let visibleProjects = [];
 
@@ -599,6 +604,31 @@ const buildProjectCard = (project, index) => {
     return card;
 };
 
+// "…" card: reveals the remaining ongoing projects (or collapses them again)
+const buildMoreCard = (hiddenCount, index) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'proj-card proj-card-more-toggle';
+    const expanding = hiddenCount > 0;
+    card.setAttribute('aria-expanded', expanding ? 'false' : 'true');
+    card.innerHTML = expanding
+        ? `<span class="proj-more-dots" aria-hidden="true">…</span>
+           <span class="proj-more-label">${hiddenCount} more ongoing project${hiddenCount === 1 ? '' : 's'}</span>
+           <span class="proj-card-more">Show all <span aria-hidden="true">↓</span></span>`
+        : `<span class="proj-more-dots" aria-hidden="true">−</span>
+           <span class="proj-more-label">Showing all ongoing projects</span>
+           <span class="proj-card-more">Show fewer <span aria-hidden="true">↑</span></span>`;
+    card.addEventListener('click', () => {
+        showAllOngoing = expanding;
+        renderProjects();
+        const grid = document.getElementById('ongoingGrid');
+        const target = expanding ? grid.children[ONGOING_PREVIEW_COUNT] : document.getElementById('ongoingGroup');
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: expanding ? 'nearest' : 'start' });
+    });
+    animateIn(card, index);
+    return card;
+};
+
 const renderProjects = () => {
     if (typeof PROJECTS === 'undefined') return;
     renderFilters();
@@ -619,7 +649,13 @@ const renderProjects = () => {
         const grid = document.getElementById(gridId);
         if (!group || !grid) return;
         grid.innerHTML = '';
-        list.forEach((project, index) => grid.appendChild(buildProjectCard(project, index)));
+        const isOngoing = gridId === 'ongoingGrid';
+        const collapse = isOngoing && !showAllOngoing && list.length > ONGOING_PREVIEW_COUNT;
+        const shown = collapse ? list.slice(0, ONGOING_PREVIEW_COUNT) : list;
+        shown.forEach((project, index) => grid.appendChild(buildProjectCard(project, index)));
+        if (isOngoing && list.length > ONGOING_PREVIEW_COUNT) {
+            grid.appendChild(buildMoreCard(collapse ? list.length - ONGOING_PREVIEW_COUNT : 0, shown.length));
+        }
         group.hidden = list.length === 0;
     });
     // Interactive web maps (links open in a new tab)
@@ -794,7 +830,11 @@ const openProject = (id) => {
                 ${!isPublished ? '<span class="proj-status-tag">Ongoing</span>' : ''}
             </div>
             <h2 class="proj-modal-title" id="projModalTitle">${escapeHtml(project.title)}</h2>
-            <p class="proj-team"><strong>Team:</strong> ${project.team.map(escapeHtml).join(', ')}</p>
+            ${
+                SHOW_PROJECT_TEAM // hidden for now; set SHOW_PROJECT_TEAM = true to show team members again
+                    ? `<p class="proj-team"><strong>Team:</strong> ${project.team.map(escapeHtml).join(', ')}</p>`
+                    : ''
+            }
             <div class="proj-description">${renderDescription(project.description)}</div>
             ${pubs}
             ${links}
