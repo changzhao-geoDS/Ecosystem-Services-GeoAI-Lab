@@ -4501,7 +4501,7 @@ a.course-card:focus-visible {
 
 .tool-card-head {
     position: relative;
-    height: 130px;
+    height: 160px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -4645,4 +4645,18 @@ a.course-card:focus-visible {
     .tool-card-head {
         height: 110px;
     }
+}
+
+/* Web map cards: screenshot previews */
+.tool-card-head-image {
+    background: #e8eef3;
+}
+
+.tool-card-head-image img {
+    object-position: center 35%;
+    transition: transform 0.5s ease;
+}
+
+.tool-card:hover .tool-card-head-image img {
+    transform: scale(1.05);
 }
