@@ -4766,46 +4766,6 @@ a.course-card:focus-visible {
     }
 }
 
-/* "…" card that expands the remaining ongoing projects */
-.proj-card-more-toggle {
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    gap: 0.6rem;
-    padding: 2rem 1.5rem;
-    min-height: 200px;
-    background: transparent;
-    border: 2px dashed rgba(30, 111, 165, 0.3);
-    box-shadow: none;
-}
-
-.proj-card-more-toggle::before {
-    display: none;
-}
-
-.proj-card-more-toggle:hover {
-    background: var(--white);
-    border-color: var(--primary-blue);
-    box-shadow: var(--shadow-md);
-}
-
-.proj-more-dots {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 2.6rem;
-    font-weight: 700;
-    line-height: 1;
-    color: var(--primary-blue);
-}
-
-.proj-more-label {
-    color: var(--text-secondary);
-    font-weight: 500;
-}
-
-.proj-card-more-toggle .proj-card-more {
-    margin-top: 0.25rem;
-}
-
 .proj-modal-title + .proj-description {
     margin-top: 1rem;
 }
