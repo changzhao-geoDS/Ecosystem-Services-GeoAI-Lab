@@ -454,6 +454,9 @@ const initShowMorePublications = () => {
 // Research Themes & Projects (data in projects.js)
 // ============================================
 const LINK_ICONS = { app: '🗺️', code: '💻', data: '🗂️', post: '📣', doc: '📄' };
+
+// Display settings for the Projects tab
+const SHOW_PROJECT_TEAM = true; // true = show the "Team:" line in each project panel
 const projectFilter = { theme: null, method: null };
 let visibleProjects = [];
 
@@ -794,7 +797,11 @@ const openProject = (id) => {
                 ${!isPublished ? '<span class="proj-status-tag">Ongoing</span>' : ''}
             </div>
             <h2 class="proj-modal-title" id="projModalTitle">${escapeHtml(project.title)}</h2>
-            <p class="proj-team"><strong>Team:</strong> ${project.team.map(escapeHtml).join(', ')}</p>
+            ${
+                SHOW_PROJECT_TEAM // set SHOW_PROJECT_TEAM = false to hide team members
+                    ? `<p class="proj-team"><strong>Team:</strong> ${project.team.map(escapeHtml).join(', ')}</p>`
+                    : ''
+            }
             <div class="proj-description">${renderDescription(project.description)}</div>
             ${pubs}
             ${links}
