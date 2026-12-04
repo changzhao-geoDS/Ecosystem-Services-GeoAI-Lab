@@ -1002,16 +1002,10 @@ const initHomeSlider = () => {
     document.getElementById('slideNext').addEventListener('click', () => goTo(current + 1, true));
     pauseBtn.addEventListener('click', () => setPaused(!userPaused));
 
-    // Pause while the pointer or keyboard focus is inside the slider
-    slider.addEventListener('mouseenter', () => {
-        hoverPaused = true;
-        slider.classList.add('is-paused');
-    });
-    slider.addEventListener('mouseleave', () => {
-        hoverPaused = false;
-        if (!userPaused) slider.classList.remove('is-paused');
-    });
-    slider.addEventListener('focusin', () => {
+    // Keep playing when the mouse hovers. Pause only while a keyboard user
+    // is tabbing through the slider (or when the pause button is pressed).
+    slider.addEventListener('focusin', (e) => {
+        if (!e.target.matches(':focus-visible')) return;
         hoverPaused = true;
         slider.classList.add('is-paused');
     });
