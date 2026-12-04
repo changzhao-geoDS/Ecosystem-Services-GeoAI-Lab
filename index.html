@@ -20,7 +20,7 @@
                     <li><a href="#" class="nav-link active" data-tab="home">Home</a></li>
                     <li><a href="#" class="nav-link" data-tab="research">Research</a></li>
                     <li><a href="#" class="nav-link" data-tab="projects">Projects</a></li>
-                    <li><a href="#" class="nav-link" data-tab="team">Team</a></li>
+                    <li><a href="#" class="nav-link" data-tab="publications">Publications</a></li>
                     <li>
                         <a
                             href="https://es-geoai.rc.ufl.edu/agroes-sensing/"
@@ -31,8 +31,8 @@
                             >AgroES Sensing <span class="nav-ext" aria-hidden="true">↗</span></a
                         >
                     </li>
+                    <li><a href="#" class="nav-link" data-tab="team">Team</a></li>
                     <li><a href="#" class="nav-link" data-tab="gallery">Group Gallery</a></li>
-                    <li><a href="#" class="nav-link" data-tab="publications">Publications</a></li>
                     <li><a href="#" class="nav-link" data-tab="teaching">Teaching</a></li>
                     <li><a href="#" class="nav-link" data-tab="vacancies">Vacancies</a></li>
                 </ul>
@@ -1410,40 +1410,83 @@
                             <span class="section-tag">About Our Lab</span>
                             <h2 class="section-title">Pioneering Geospatial Intelligence</h2>
                         </div>
-                        <div class="about-content">
-                            <div class="about-text">
-                                <p class="lead">
+                        <div class="about-grid">
+                            <div class="about-intro">
+                                <p class="about-lead">
                                     The Ecosystem Services and Geospatial Artificial Intelligence (GeoAI) Lab at the
-                                    University of Florida is at the forefront of integrating advanced AI technologies
-                                    with geospatial analysis to understand and model ecosystem services.
+                                    University of Florida integrates advanced AI technologies with geospatial analysis
+                                    to understand and model ecosystem services.
                                 </p>
                                 <p>
-                                    Our research bridges the gap between artificial intelligence, remote sensing, and
-                                    environmental science, creating innovative solutions for understanding complex
-                                    ecological systems and their services to humanity. We employ a wide range of
-                                    geospatial, statistical, and AI tools, as well as observational, modeling, and mixed
-                                    approaches.
+                                    Our research bridges artificial intelligence, remote sensing, and environmental
+                                    science, creating new ways to understand complex ecological systems and the services
+                                    they provide to people. We use a wide range of geospatial, statistical, and AI tools,
+                                    with observational, modeling, and mixed-methods approaches.
                                 </p>
-                                <div class="stats-grid">
-                                    <div class="stat-card">
-                                        <div class="stat-number" data-target="14">0</div>
-                                        <div class="stat-label">Publications</div>
-                                    </div>
-                                    <div class="stat-card">
-                                        <div class="stat-number" data-target="13">0</div>
-                                        <div class="stat-label">Team Members</div>
-                                    </div>
-                                    <div class="stat-card">
-                                        <div class="stat-number" data-target="3">0</div>
-                                        <div class="stat-label">Conference Papers</div>
-                                    </div>
-                                </div>
                             </div>
-                            <div class="about-visual">
-                                <div class="visual-card">
-                                    <div class="card-glow"></div>
-                                    <div class="map-pattern"></div>
-                                </div>
+                            <div class="about-approach">
+                                <h3 class="about-approach-title">Our Approach</h3>
+                                <ol class="approach-steps">
+                                    <li>
+                                        <span class="approach-num">01</span>
+                                        <div>
+                                            <h4>Observe</h4>
+                                            <p>Satellites, drones, street view, social media, and field sampling.</p>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <span class="approach-num">02</span>
+                                        <div>
+                                            <h4>Learn</h4>
+                                            <p>Machine learning, deep learning, foundation models, and explainable AI.</p>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <span class="approach-num">03</span>
+                                        <div>
+                                            <h4>Map</h4>
+                                            <p>High-resolution maps of ecosystem services and their uncertainty.</p>
+                                        </div>
+                                    </li>
+                                    <li>
+                                        <span class="approach-num">04</span>
+                                        <div>
+                                            <h4>Inform</h4>
+                                            <p>
+                                                Interactive tools like
+                                                <a href="https://es-geoai.rc.ufl.edu/agroes-sensing/" target="_blank" rel="noopener"
+                                                    >AgroES Sensing</a
+                                                >
+                                                that support land use planning and management.
+                                            </p>
+                                        </div>
+                                    </li>
+                                </ol>
+                            </div>
+                        </div>
+
+                        <!-- Lab at a glance: numbers are counted automatically from the Publications,
+                             Projects, and Team tabs (the data-target values are fallbacks) -->
+                        <div class="stats-band">
+                            <div class="stat-card">
+                                <div class="stat-number" data-target="16" data-count="journal">0</div>
+                                <div class="stat-label">Journal Articles</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" data-target="4" data-count="conference">0</div>
+                                <div class="stat-label">Conference Papers</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" data-target="1" data-count="chapter">0</div>
+                                <div class="stat-label">Book Chapters</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" data-target="10" data-count="projects">0</div>
+                                <div class="stat-label">Research Projects</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number" data-target="18" data-count="team">0</div>
+                                <div class="stat-label">Team Members</div>
                             </div>
                         </div>
 
@@ -1483,6 +1526,16 @@
                         <div class="project-group" id="publishedGroup">
                             <h3 class="project-group-title">Published Projects</h3>
                             <div class="proj-grid" id="publishedGrid"></div>
+                        </div>
+                        <div class="project-group" id="webToolsGroup">
+                            <h3 class="project-group-title">Interactive Web Maps</h3>
+                            <p class="project-group-intro">
+                                Explore our results in your browser. These tools are also collected in
+                                <a href="https://es-geoai.rc.ufl.edu/agroes-sensing/" target="_blank" rel="noopener"
+                                    >AgroES Sensing ↗</a
+                                >.
+                            </p>
+                            <div class="tool-grid" id="webToolsGrid"></div>
                         </div>
                         <div class="project-group" id="ongoingGroup">
                             <h3 class="project-group-title">Ongoing Projects</h3>
@@ -2645,9 +2698,9 @@
                                 <li><a href="#" data-tab="home">Home</a></li>
                                 <li><a href="#" data-tab="research">Research</a></li>
                                 <li><a href="#" data-tab="projects">Projects</a></li>
+                                <li><a href="#" data-tab="publications">Publications</a></li>
                                 <li><a href="#" data-tab="team">Team</a></li>
                                 <li><a href="#" data-tab="gallery">Group Gallery</a></li>
-                                <li><a href="#" data-tab="publications">Publications</a></li>
                             </ul>
                         </div>
                         <div class="footer-column">

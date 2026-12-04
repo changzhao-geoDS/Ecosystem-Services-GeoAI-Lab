@@ -149,6 +149,33 @@ const animateCounter = (element, target, duration = 2000) => {
     updateCounter();
 };
 
+// Keep the lab numbers current: count them from the Publications, Projects, and Team tabs
+const updateLabStats = () => {
+    const counts = {};
+    document.querySelectorAll('#tab-publications .publications-list').forEach((list) => {
+        let el = list.previousElementSibling;
+        while (el && !el.classList.contains('section-header')) el = el.previousElementSibling;
+        const label = el ? el.textContent.toLowerCase() : '';
+        const n = list.querySelectorAll('.publication-item').length;
+        if (label.includes('journal')) counts.journal = (counts.journal || 0) + n;
+        else if (label.includes('conference')) counts.conference = (counts.conference || 0) + n;
+        else if (label.includes('chapter')) counts.chapter = (counts.chapter || 0) + n;
+    });
+    if (typeof PROJECTS !== 'undefined') counts.projects = PROJECTS.length;
+    let team = 0;
+    document.querySelectorAll('#tab-team .team-section').forEach((section) => {
+        const title = section.querySelector('.team-section-title');
+        if (title && /alumni/i.test(title.textContent)) return;
+        team += section.querySelectorAll('.team-card').length;
+    });
+    if (team) counts.team = team;
+    document.querySelectorAll('.stat-number[data-count]').forEach((el) => {
+        const value = counts[el.getAttribute('data-count')];
+        if (value) el.setAttribute('data-target', value);
+    });
+};
+updateLabStats();
+
 // Intersection Observer for Stats Animation
 const statsObserver = new IntersectionObserver((entries) => {
     entries.forEach(entry => {
@@ -595,8 +622,47 @@ const renderProjects = () => {
         list.forEach((project, index) => grid.appendChild(buildProjectCard(project, index)));
         group.hidden = list.length === 0;
     });
+    // Interactive web maps (links open in a new tab)
+    let toolCount = 0;
+    const toolGroup = document.getElementById('webToolsGroup');
+    const toolGrid = document.getElementById('webToolsGrid');
+    if (toolGroup && toolGrid && typeof WEB_TOOLS !== 'undefined') {
+        toolGrid.innerHTML = '';
+        const tools = WEB_TOOLS.filter(
+            (t) =>
+                (!projectFilter.theme || t.theme === projectFilter.theme) &&
+                (!projectFilter.method ||
+                    PROJECTS.some((p) => p.id === t.project && p.methods.includes(projectFilter.method)))
+        );
+        tools.forEach((tool, index) => {
+            const theme = themeById(tool.theme);
+            const card = document.createElement('a');
+            card.className = `tool-card tool-theme-${tool.theme}`;
+            card.href = tool.url;
+            card.target = '_blank';
+            card.rel = 'noopener';
+            card.setAttribute('aria-label', `${tool.title} (opens in a new tab)`);
+            const header = tool.image
+                ? `<div class="tool-card-head tool-card-head-image"><img src="${tool.image}" alt="" loading="lazy" /></div>`
+                : `<div class="tool-card-head"><span class="tool-card-icon" aria-hidden="true">${tool.icon}</span></div>`;
+            card.innerHTML = `
+                ${header}
+                <span class="tool-live"><span class="tool-live-dot"></span>Live web map</span>
+                <div class="tool-card-body">
+                    ${theme ? `<span class="proj-theme-tag">${theme.icon} ${escapeHtml(theme.name)}</span>` : ''}
+                    <h4>${escapeHtml(tool.title)}</h4>
+                    <p>${escapeHtml(tool.text)}</p>
+                    <span class="tool-card-open">Open web map <span aria-hidden="true">↗</span></span>
+                </div>`;
+            animateIn(card, index);
+            toolGrid.appendChild(card);
+        });
+        toolCount = tools.length;
+        toolGroup.hidden = toolCount === 0;
+    }
+
     const empty = document.getElementById('projectEmpty');
-    if (empty) empty.hidden = matches.length > 0;
+    if (empty) empty.hidden = matches.length + toolCount > 0;
 };
 
 // ---------- Project detail panel ----------
