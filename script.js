@@ -258,7 +258,14 @@ window.addEventListener('scroll', () => {
 // Group Pictures
 // ============================================
 // Keep all group-photo paths in one place. Add new JPG/JPEG/PNG/WebP/GIF/AVIF
-// files here and they will appear in both the home mosaic and Group Gallery.
+// files here and they will appear in the Group Gallery.
+// For fast loading, the gallery shows a web-sized copy from GroupPictures/web/
+// (same file name, .jpg, about 1600 px). If no copy exists, the original is used.
+const webPicture = (path) => {
+    const name = path.split('/').pop().replace(/\.[^.]+$/, '');
+    return `GroupPictures/web/${name}.jpg`;
+};
+
 const GROUP_PICTURES = [
     'GroupPictures/20241017_091501.jpg',
     'GroupPictures/20241017_092226.jpg',
@@ -329,13 +336,16 @@ const initGroupGallery = () => {
         item.setAttribute('aria-label', `Open group photo ${index + 1}`);
 
         const img = document.createElement('img');
-        img.src = imageSrc;
+        img.src = webPicture(imageSrc);
         img.alt = `GeoAI Lab group photo ${index + 1}`;
         img.loading = 'lazy';
         img.decoding = 'async';
+        img.addEventListener('error', () => {
+            if (img.src.indexOf('/web/') !== -1) img.src = imageSrc;
+        }, { once: true });
 
         item.appendChild(img);
-        item.addEventListener('click', () => openGalleryLightbox(imageSrc, img.alt));
+        item.addEventListener('click', () => openGalleryLightbox(img.currentSrc || img.src, img.alt));
         galleryGrid.appendChild(item);
     });
 };
@@ -785,6 +795,193 @@ const initProjects = () => {
 };
 
 // ============================================
+// Home Slider (5 slides)
+// ============================================
+const SLIDE_DURATION = 8000; // ms each slide stays up when playing
+
+const buildSlideContent = () => {
+    if (typeof THEMES === 'undefined' || typeof PROJECTS === 'undefined') return;
+
+    // Slide 4: research themes
+    const themeGrid = document.getElementById('slideThemes');
+    if (themeGrid) {
+        THEMES.forEach((theme) => {
+            const count = PROJECTS.filter((p) => p.theme === theme.id).length;
+            const tile = document.createElement('button');
+            tile.type = 'button';
+            tile.className = 'slide-theme';
+            tile.innerHTML = `
+                <span class="slide-theme-icon" aria-hidden="true">${theme.icon}</span>
+                <h3>${escapeHtml(theme.name)}</h3>
+                <p>${escapeHtml(theme.text)}</p>
+                <span class="slide-theme-count">${count} project${count === 1 ? '' : 's'} →</span>`;
+            tile.addEventListener('click', () => {
+                projectFilter.theme = theme.id;
+                projectFilter.method = null;
+                renderProjects();
+                goToTab('projects');
+            });
+            themeGrid.appendChild(tile);
+        });
+    }
+
+    // Slide 5: featured (published) projects
+    const projectGrid = document.getElementById('slideProjects');
+    if (projectGrid) {
+        PROJECTS.filter((p) => p.status === 'published' && p.figures && p.figures.length).forEach((project) => {
+            const theme = themeById(project.theme);
+            const card = document.createElement('button');
+            card.type = 'button';
+            card.className = 'slide-project';
+            card.setAttribute('aria-label', `Open project: ${project.title}`);
+            card.innerHTML = `
+                <div class="slide-project-media"><img src="${project.figures[0].src}" alt="" loading="lazy" decoding="async" /></div>
+                <div class="slide-project-body">
+                    ${theme ? `<span class="proj-theme-tag">${theme.icon} ${escapeHtml(theme.name)}</span>` : ''}
+                    <h3>${escapeHtml(project.title)}</h3>
+                    <span class="slide-project-more">View project →</span>
+                </div>`;
+            card.addEventListener('click', () => {
+                projectFilter.theme = null;
+                projectFilter.method = null;
+                renderProjects();
+                goToTab('projects');
+                openProject(project.id);
+            });
+            projectGrid.appendChild(card);
+        });
+    }
+};
+
+const initHomeSlider = () => {
+    const slider = document.getElementById('homeSlider');
+    if (!slider) return;
+    buildSlideContent();
+
+    const slides = Array.from(slider.querySelectorAll('.slide'));
+    const dotsWrap = document.getElementById('slideDots');
+    const pauseBtn = document.getElementById('slidePause');
+    const progress = document.getElementById('slideProgress');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let current = 0;
+    let timer = null;
+    let userPaused = reduceMotion; // no autoplay for reduced-motion visitors
+    let hoverPaused = false;
+
+    slider.style.setProperty('--slide-duration', `${SLIDE_DURATION}ms`);
+
+    const dots = slides.map((slide, i) => {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'slider-dot';
+        dot.setAttribute('role', 'tab');
+        dot.setAttribute('aria-label', slide.getAttribute('aria-label') || `Slide ${i + 1}`);
+        dot.addEventListener('click', () => goTo(i, true));
+        dotsWrap.appendChild(dot);
+        return dot;
+    });
+
+    const homeVisible = () => {
+        const home = document.getElementById('tab-home');
+        return home && home.classList.contains('active') && !document.hidden;
+    };
+
+    const restartProgress = () => {
+        progress.classList.remove('running');
+        void progress.offsetWidth; // restart the CSS animation
+        if (!userPaused) progress.classList.add('running');
+    };
+
+    const schedule = () => {
+        clearTimeout(timer);
+        if (userPaused) return;
+        timer = setTimeout(function tick() {
+            if (hoverPaused || !homeVisible()) {
+                timer = setTimeout(tick, 1000);
+                return;
+            }
+            goTo(current + 1);
+        }, SLIDE_DURATION);
+    };
+
+    function goTo(index, fromUser = false) {
+        current = (index + slides.length) % slides.length;
+        slides.forEach((slide, i) => {
+            const active = i === current;
+            slide.classList.toggle('is-active', active);
+            slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+            if (active) slide.removeAttribute('inert');
+            else slide.setAttribute('inert', '');
+        });
+        dots.forEach((dot, i) => {
+            dot.classList.toggle('active', i === current);
+            dot.setAttribute('aria-selected', i === current ? 'true' : 'false');
+        });
+        if (fromUser) hoverPaused = false;
+        restartProgress();
+        schedule();
+    }
+
+    const setPaused = (paused) => {
+        userPaused = paused;
+        slider.classList.toggle('is-paused', paused);
+        pauseBtn.textContent = paused ? '▶' : '❚❚';
+        pauseBtn.setAttribute('aria-label', paused ? 'Play slideshow' : 'Pause slideshow');
+        restartProgress();
+        schedule();
+    };
+
+    document.getElementById('slidePrev').addEventListener('click', () => goTo(current - 1, true));
+    document.getElementById('slideNext').addEventListener('click', () => goTo(current + 1, true));
+    pauseBtn.addEventListener('click', () => setPaused(!userPaused));
+
+    // Pause while the pointer or keyboard focus is inside the slider
+    slider.addEventListener('mouseenter', () => {
+        hoverPaused = true;
+        slider.classList.add('is-paused');
+    });
+    slider.addEventListener('mouseleave', () => {
+        hoverPaused = false;
+        if (!userPaused) slider.classList.remove('is-paused');
+    });
+    slider.addEventListener('focusin', () => {
+        hoverPaused = true;
+        slider.classList.add('is-paused');
+    });
+    slider.addEventListener('focusout', (e) => {
+        if (!slider.contains(e.relatedTarget)) {
+            hoverPaused = false;
+            if (!userPaused) slider.classList.remove('is-paused');
+        }
+    });
+
+    // Keyboard arrows when focus is in the slider
+    slider.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') goTo(current + 1, true);
+        if (e.key === 'ArrowLeft') goTo(current - 1, true);
+    });
+
+    // Swipe on touch screens
+    let startX = null;
+    let startY = null;
+    slider.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        startY = e.touches[0].clientY;
+    }, { passive: true });
+    slider.addEventListener('touchend', (e) => {
+        if (startX === null) return;
+        const dx = e.changedTouches[0].clientX - startX;
+        const dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) goTo(current + (dx < 0 ? 1 : -1), true);
+        startX = null;
+    });
+
+    if (userPaused) setPaused(true);
+    goTo(0);
+};
+
+// ============================================
 // Initialize on page load
 // ============================================
 document.addEventListener('DOMContentLoaded', () => {
@@ -803,6 +1000,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize research themes and projects
     initProjects();
+
+    // Initialize the home slider (uses the project data above)
+    initHomeSlider();
     
     // Add fade-in animation to page
     document.body.style.opacity = '0';
